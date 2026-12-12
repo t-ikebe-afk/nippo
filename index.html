@@ -1,1 +1,1814 @@
-Get-Content -LiteralPath "$env:USERPROFILE\Desktop\index_backup.html" -Raw -Encoding UTF8 | Set-Clipboard
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>積算日報システム</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --line-soft: #e2e8f0;
+      --primary: #1e3a5f;
+      --primary-hover: #152b47;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --amber: #f59e0b;
+      --amber-soft: #fef3c7;
+      --amber-ink: #92400e;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --green-ink: #166534;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --purple-ink: #5b21b6;
+      --radius: 8px;
+      attachSubmitBadgeToAdminRows();
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .app-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand .sub {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 4px 10px;
+    }
+
+    .user-box label {
+      font-size: 12px;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .user-box input[type="email"] {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 4px 8px;
+      width: 210px;
+    }
+
+    .role-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .role-badge.admin {
+      background: var(--purple-soft);
+      color: var(--purple-ink);
+    }
+
+    .role-badge.member {
+      background: var(--accent-soft);
+      color: #0369a1;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .tab-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line-soft);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background: var(--surface-2);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--accent);
+    }
+
+    .summary-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line-soft);
+      padding: 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--line-soft);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .chip strong { color: var(--primary); }
+
+    .container {
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 16px 20px 36px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cal-controls-box {
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cal-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-controls-row input[type="date"] {
+      flex: 1 1 150px;
+      font-weight: 600;
+    }
+
+    input[type="date"], input[type="email"], input[type="text"], input[type="number"], select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 10px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-light {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn-light:hover:not(:disabled) { background: var(--surface-2); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover:not(:disabled) { background: #0369a1; }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #fff;
+    }
+    .btn-amber:hover:not(:disabled) { background: #d97706; }
+
+    .btn-blue {
+      background: #2563eb;
+      color: #fff;
+    }
+    .btn-blue:hover:not(:disabled) { background: #1d4ed8; }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-green:hover:not(:disabled) { background: #15803d; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-head h2, .panel-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .panel-body { padding: 14px; }
+
+    .event-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: calc(100vh - 260px);
+      overflow-y: auto;
+    }
+
+    .event-card {
+      border: 1px solid var(--line-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 9px 11px;
+      background: #fff;
+    }
+
+    .event-card.unmatched {
+      border-left-color: var(--amber);
+      background: #fffbeb;
+    }
+
+    .event-time {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .event-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin: 3px 0 5px;
+      word-break: break-word;
+    }
+
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: #0369a1;
+    }
+
+    .badge.warn {
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+    }
+
+    .event-memo {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-body-wrap { padding: 12px 14px; }
+
+    .sheet-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .sheet-layout { grid-template-columns: 1fr; }
+    }
+
+    table.time-sheet {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    table.time-sheet th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      text-align: left;
+      padding: 7px 7px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 60px;
+      z-index: 10;
+    }
+
+    table.time-sheet td {
+      padding: 4px 7px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    table.time-sheet tr.hour-start td {
+      border-top: 1px solid var(--line-soft);
+    }
+
+    table.time-sheet tr.has-entry td {
+      background: #f0f9ff;
+    }
+
+    .col-time {
+      width: 66px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .planned-text {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .actual-cell {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .actual-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 190px;
+    }
+
+    .actual-label.empty {
+      color: #cbd5e1;
+      font-weight: 400;
+    }
+
+    .btn-mini {
+      padding: 2px 7px;
+      font-size: 12px;
+      border-radius: 4px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .btn-mini:hover { background: var(--surface-2); color: var(--ink); }
+
+    .notes-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: sticky;
+      top: 72px;
+    }
+
+    .note-box label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .note-box textarea {
+      width: 100%;
+      padding: 9px 11px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .helper-bar {
+      background: var(--surface-2);
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .helper-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .helper-row select {
+      flex: 1 1 180px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .kpi-title {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .analytics-grid { grid-template-columns: 1fr; }
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 130px 1fr 72px;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    table.data-table th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    table.data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line-soft);
+      vertical-align: top;
+    }
+
+    .clickable-row { cursor: pointer; }
+    .clickable-row:hover td { background: #f0f9ff; }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+
+    .rule-row {
+      display: grid;
+      grid-template-columns: 1fr 130px 140px 34px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .template-item {
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 10px;
+      background: var(--surface-2);
+      margin-bottom: 10px;
+    }
+
+    .template-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .admin-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1020px) {
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+
+    .brand-row {
+      display: grid;
+      grid-template-columns: 1fr 110px 90px;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <h1>積算日報システム</h1>
+      <div class="sub">カレンダー連携・15分実績・集計・管理者分析</div>
+    </div>
+
+    <div class="header-right">
+      <div class="user-box">
+        <label for="userEmailInput">ログインメール:</label>
+        <input type="email" id="userEmailInput" value="t-ikebe@architex.jp" oninput="handleEmailChange()" />
+        <span class="role-badge admin" id="roleBadge">管理者</span>
+      </div>
+      <span class="status-pill" id="statusBadge">準備完了</span>
+    </div>
+  </header>
+
+  <nav class="tab-bar">
+    <button type="button" class="tab-btn active" data-tab="report" onclick="switchTab('report')">日報入力</button>
+    <button type="button" class="tab-btn" data-tab="analytics" onclick="switchTab('analytics')">集計ビュー</button>
+    <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">設定</button>
+    <button type="button" class="tab-btn" data-tab="admin" id="adminTabBtn" onclick="switchTab('admin')">管理者</button>
+  </nav>
+
+  <div class="summary-strip" id="summaryStrip">
+    <span class="summary-label">本日の実績集計：</span>
+    <span class="chip">稼働計 <strong id="totalHours">0.00h</strong></span>
+  </div>
+
+  <div class="container">
+    <!-- 1. 日報入力タブ -->
+    <section class="tab-panel active" id="tab-report">
+      <div class="main-grid">
+        <div class="left-stack">
+          <div class="cal-controls-box">
+            <div class="cal-controls-row">
+              <input type="date" id="targetDate" onchange="onDateChange()" />
+              <button type="button" class="btn-accent" onclick="loadFromCalendar()">予定を読込</button>
+            </div>
+            <div class="cal-controls-row">
+              <button type="button" class="btn-amber" onclick="runAutoTransfer(false)">15分表へ転記</button>
+            </div>
+          </div>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>① Googleカレンダー予定</h2>
+              <span id="eventCountLabel" style="font-size:13px;color:var(--muted);">0件</span>
+            </div>
+            <div class="event-list" id="eventList"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>② 日報シート（15分刻み：08:00〜21:00）</h2>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span id="submitStatusBadge" class="chip">未提出</span>
+              <button type="button" class="btn-blue" onclick="saveToSheet()">シートへ保存</button>
+              <button type="button" class="btn-blue" id="submitReportBtn" onclick="submitReport()">日報を提出</button>
+            </div>
+          </div>
+
+          <div class="sheet-body-wrap">
+            <div class="sheet-layout">
+              <div>
+                <table class="time-sheet">
+                  <thead>
+                    <tr>
+                      <th class="col-time">時刻</th>
+                      <th>予定</th>
+                      <th>実績</th>
+                    </tr>
+                  </thead>
+                  <tbody id="timeSheetBody"></tbody>
+                </table>
+              </div>
+
+              <div class="notes-pane">
+                <div class="note-box">
+                  <label for="activityNotes">活動の内容</label>
+
+                  <div class="helper-bar">
+                    <div class="helper-row">
+                      <select id="pastEntrySelect">
+                        <option value="">-- 過去の入力データから引用 --</option>
+                      </select>
+                      <button type="button" class="btn-light" onclick="insertPastEntry('append')">末尾に追記</button>
+                      <button type="button" class="btn-light" onclick="insertPastEntry('replace')">該当行を差替</button>
+                    </div>
+                    <div class="helper-row">
+                      <select id="templateSelect">
+                        <option value="">-- 登録済み定型文を選択 --</option>
+                      </select>
+                      <button type="button" class="btn-accent" onclick="insertTemplate('append')">末尾に追記</button>
+                      <button type="button" class="btn-amber" onclick="insertTemplate('replace')">該当行を差替</button>
+                    </div>
+                  </div>
+
+                  <textarea id="activityNotes" rows="13" placeholder="予定を読み込むと時間表記なしで整理されます（カーソル行や選択範囲を指定して「該当行を差替」が使えます）"></textarea>
+                </div>
+
+                <div class="note-box">
+                  <label for="issueNotes">問題点・改善点</label>
+                  <textarea id="issueNotes" rows="10" placeholder="気づいたことや改善メモを入力してください"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 2. 集計ビュータブ -->
+    <section class="tab-panel" id="tab-analytics">
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-head">
+          <h2>期間別集計ビュー</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-accent" id="gran-day" onclick="setGranularity('day')">日次</button>
+            <button type="button" class="btn-light" id="gran-week" onclick="setGranularity('week')">週次</button>
+            <button type="button" class="btn-light" id="gran-month" onclick="setGranularity('month')">月次</button>
+            <button type="button" class="btn-light" id="gran-year" onclick="setGranularity('year')">年次</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="kpi-grid" id="analyticsKpis"></div>
+        </div>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="panel">
+          <div class="panel-head"><h3>分類別 稼働時間</h3></div>
+          <div class="panel-body"><div class="bar-list" id="categoryBars"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>作業項目別 稼働時間</h3></div>
+          <div class="panel-body"><div class="bar-list" id="itemBars"></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>期間推移一覧（行クリックでその日の日報入力へ移動）</h3>
+        </div>
+        <div class="panel-body" style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>期間・日付</th>
+                <th>稼働時間</th>
+                <th>主な作業内訳</th>
+                <th>活動メモ抜粋</th>
+              </tr>
+            </thead>
+            <tbody id="analyticsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 設定タブ -->
+    <section class="tab-panel" id="tab-settings">
+      <div class="settings-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>変換辞書ルール（自動保存対応）</h3>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-light" onclick="addRuleRow()">＋ 追加</button>
+              <button type="button" class="btn-accent" onclick="saveRulesFromSettings()">保存して再転記</button>
+            </div>
+          </div>
+          <div class="panel-body" id="settingsRulesList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>定型文の管理</h3>
+            <button type="button" class="btn-accent" onclick="addTemplateItem()">＋ 定型文を追加</button>
+          </div>
+          <div class="panel-body">
+            <div class="cal-controls-row" style="margin-bottom:10px;">
+              <input type="text" id="newTemplateTitle" placeholder="定型文タイトル（例：見積チェック完了）" style="flex:1;" />
+            </div>
+            <div class="cal-controls-row" style="margin-bottom:12px;">
+              <input type="text" id="newTemplateBody" placeholder="挿入する文章（例：・〇〇案件の積算数量・単価確認完了）" style="flex:1;" />
+              <button type="button" class="btn-green" onclick="createTemplateFromInputs()">登録</button>
+            </div>
+            <div id="settingsTemplateList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 管理者タブ（管理者メール判定時のみ表示） -->
+    <section class="tab-panel" id="tab-admin">
+      <div class="admin-top-bar">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <label for="adminMemberFilter" style="font-weight:700;">メンバー絞り込み:</label>
+          <select id="adminMemberFilter" onchange="renderAdminView()">
+            <option value="ALL">全員</option>
+          </select>
+          <button type="button" class="btn-light" id="admin-gran-day" onclick="setAdminGranularity('day')">日</button>
+          <button type="button" class="btn-light" id="admin-gran-week" onclick="setAdminGranularity('week')">週</button>
+          <button type="button" class="btn-accent" id="admin-gran-month" onclick="setAdminGranularity('month')">月</button>
+          <button type="button" class="btn-light" id="admin-gran-year" onclick="setAdminGranularity('year')">年</button>
+        </div>
+        <button type="button" class="btn-green" onclick="exportAdminCsv()">CSVエクスポート</button>
+      </div>
+
+      <div class="kpi-grid" id="adminKpis"></div>
+
+      <div class="admin-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>集計・分析内訳</h3>
+          </div>
+          <div class="panel-body">
+            <div class="bar-list" id="adminBreakdownBars"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>ブランド毎の案分設定</h3>
+            <span class="badge" id="brandRatioTotalBadge">合計: 100%</span>
+          </div>
+          <div class="panel-body">
+            <div id="brandAllocationList"></div>
+            <div class="cal-controls-row" style="margin-top:12px;justify-content:space-between;">
+              <button type="button" class="btn-light" onclick="normalizeBrandRatios()">合計100%に自動調整</button>
+              <button type="button" class="btn-accent" onclick="saveBrandRatios()">案分設定を保存</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>全員の日報データ一覧</h3>
+        </div>
+        <div class="panel-body" style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>日付</th>
+                <th>メンバー</th>
+                <th>稼働時間</th>
+                <th>作業内訳</th>
+                <th>活動内容・課題</th>
+              </tr>
+            </thead>
+            <tbody id="adminReportTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ADMIN_EMAILS = ['t-ikebe@architex.jp', 'admin@architex.jp'];
+    const CATEGORIES = ['定例・会議', '積算・見積', '確認・調整', '移動・事務', '休憩'];
+
+    const DEFAULT_RULES = [
+      { keyword: '全体会議', category: '定例・会議', label: '全体会議' },
+      { keyword: '朝礼', category: '定例・会議', label: '朝礼' },
+      { keyword: '夕礼', category: '定例・会議', label: '夕礼' },
+      { keyword: 'MTG', category: '定例・会議', label: '打合せ・MTG' },
+      { keyword: '打合せ', category: '定例・会議', label: '打合せ・MTG' },
+      { keyword: '見積', category: '積算・見積', label: '見積・積算業務' },
+      { keyword: '積算', category: '積算・見積', label: '見積・積算業務' },
+      { keyword: '確認', category: '確認・調整', label: '確認・チェック業務' },
+      { keyword: '移動', category: '移動・事務', label: '移動' },
+      { keyword: '掃除', category: '移動・事務', label: '掃除・メール確認' },
+      { keyword: 'メール', category: '移動・事務', label: '掃除・メール確認' },
+      { keyword: '休憩', category: '休憩', label: '休憩' }
+    ];
+
+    const DEFAULT_TEMPLATES = [
+      { id: 'tpl-1', title: '積算数量・単価確認完了', body: '・〇〇案件の拾い出しと単価照合を完了' },
+      { id: 'tpl-2', title: '社内MTG・認識合わせ', body: '・案件の進捗共有とスケジュール確認を実施' },
+      { id: 'tpl-3', title: '見積書作成・提出準備', body: '・見積書の体裁確認と社内承認用データを整理' }
+    ];
+
+    const DEFAULT_BRANDS = [
+      { id: 'brand-a', name: 'ブランドA（注文住宅）', ratio: 50 },
+      { id: 'brand-b', name: 'ブランドB（リフォーム）', ratio: 30 },
+      { id: 'brand-c', name: 'ブランドC（店舗・法人）', ratio: 20 }
+    ];
+
+    const SAMPLE_CALENDAR_BY_DATE = {
+      '2026-12-03': [
+        { start: '08:30', end: '09:00', title: '朝礼・掃除・メール確認', memo: '全体連絡と受信メール仕分け' },
+        { start: '09:00', end: '12:00', title: 'A邸 積算・見積作成', memo: '木工事・設備数量拾い出し' },
+        { start: '12:00', end: '13:00', title: '休憩', memo: '' },
+        { start: '13:00', end: '14:30', title: 'B案件 見積内容確認MTG', memo: '設計担当と仕様すり合わせ' },
+        { start: '14:30', end: '17:30', title: 'C店舗 見積積算調整', memo: '単価見積と原価チェック' },
+        { start: '17:30', end: '18:00', title: '夕礼・日報整理', memo: '本日の進捗共有' }
+      ],
+      '2026-12-02': [
+        { start: '09:00', end: '11:30', title: 'D邸 積算チェック', memo: '図面変更分の数量再計算' },
+        { start: '13:00', end: '16:00', title: '全体会議・打合せ', memo: '月次方針共有' }
+      ]
+    };
+
+    const INITIAL_PAST_REPORTS = [
+      {
+        date: '2026-12-02',
+        member: '池部 太郎 (t-ikebe@architex.jp)',
+        hours: 7.5,
+        categories: { '積算・見積': 4.5, '定例・会議': 2.0, '確認・調整': 1.0 },
+        items: { '見積・積算業務': 4.5, '打合せ・MTG': 2.0, '確認・チェック業務': 1.0 },
+        activity: '・D邸の図面変更に伴う積算数量の再計算\n・全体会議でのスケジュール共有と確認',
+        issue: '図面修正の連絡タイミングを早めると手戻りを減らせる'
+      },
+      {
+        date: '2026-11-26',
+        member: '佐藤 花子 (sato@architex.jp)',
+        hours: 8.0,
+        categories: { '積算・見積': 5.0, '移動・事務': 1.5, '確認・調整': 1.5 },
+        items: { '見積・積算業務': 5.0, '掃除・メール確認': 1.5, '確認・チェック業務': 1.5 },
+        activity: '・店舗改修案件の材料単価比較と見積書作成\n・協力業者への見積依頼メール送付',
+        issue: '繁忙期のため回答期限の目安を明記して依頼する'
+      },
+      {
+        date: '2026-10-15',
+        member: '鈴木 一郎 (suzuki@architex.jp)',
+        hours: 7.0,
+        categories: { '定例・会議': 2.5, '積算・見積': 4.5 },
+        items: { '打合せ・MTG': 2.5, '見積・積算業務': 4.5 },
+        activity: '・モデルハウス仕様の積算と原価試算\n・設計チームとの定例打合せ',
+        issue: '特記仕様書の確認チェックリストを整備したい'
+      },
+      {
+        date: '2026-03-18',
+        member: '池部 太郎 (t-ikebe@architex.jp)',
+        hours: 8.0,
+        categories: { '積算・見積': 6.0, '確認・調整': 2.0 },
+        items: { '見積・積算業務': 6.0, '確認・チェック業務': 2.0 },
+        activity: '・年度末案件の積算まとめと最終確認',
+        issue: '特になし'
+      }
+    ];
+
+    const TIME_SLOTS = (() => {
+      const slots = [];
+      for (let h = 8; h <= 21; h++) {
+        for (let m = 0; m < 60; m += 15) {
+          if (h === 21 && m > 0) break;
+          slots.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+        }
+      }
+      return slots;
+    })();
+
+    let events = [];
+    let rules = loadJson('nippo_rules_v2', DEFAULT_RULES);
+    let templates = loadJson('nippo_templates_v2', DEFAULT_TEMPLATES);
+    let brands = loadJson('nippo_brands_v2', DEFAULT_BRANDS);
+    let reportHistory = loadJson('nippo_history_v2', INITIAL_PAST_REPORTS);
+    let sheetData = {};
+    let currentGranularity = 'day';
+    let adminGranularity = 'month';
+    let activeTab = 'report';
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(fallback));
+    }
+
+    function saveJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function isAdminEmail(email) {
+      const normalized = (email || '').trim().toLowerCase();
+      return ADMIN_EMAILS.some(a => a.toLowerCase() === normalized);
+    }
+
+    function handleEmailChange() {
+      const email = document.getElementById('userEmailInput').value.trim();
+      const admin = isAdminEmail(email);
+      const badge = document.getElementById('roleBadge');
+      const adminBtn = document.getElementById('adminTabBtn');
+
+      if (admin) {
+        badge.textContent = '管理者';
+        badge.className = 'role-badge admin';
+        adminBtn.style.display = 'inline-flex';
+      } else {
+        badge.textContent = '一般メンバー';
+        badge.className = 'role-badge member';
+        adminBtn.style.display = 'none';
+        if (activeTab === 'admin') {
+          switchTab('report');
+        }
+      }
+    }
+
+    function switchTab(tabName) {
+      if (tabName === 'admin' && !isAdminEmail(document.getElementById('userEmailInput').value)) {
+        showToast('管理者権限のあるメールアドレスのみ閲覧できます');
+        return;
+      }
+      activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+      });
+
+      if (tabName === 'analytics') renderAnalyticsView();
+      if (tabName === 'settings') renderSettingsView();
+      if (tabName === 'admin') renderAdminView();
+    }
+
+    function matchRule(title) {
+      const text = title || '';
+      for (const r of rules) {
+        if (r.keyword && text.includes(r.keyword)) {
+          return { matched: true, category: r.category, label: r.label || text };
+        }
+      }
+      return { matched: false, category: '確認・調整', label: text || '未分類作業' };
+    }
+
+    function timeToMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return null;
+      const [h, m] = hhmm.split(':').map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function initEmptySheet() {
+      sheetData = {};
+      TIME_SLOTS.forEach(t => {
+        sheetData[t] = { planned: '', actual: null };
+      });
+    }
+
+    function renderEventList() {
+      const listEl = document.getElementById('eventList');
+      document.getElementById('eventCountLabel').textContent = `${events.length}件`;
+
+      if (!events.length) {
+        listEl.innerHTML = '<div style="color:var(--muted);font-size:14px;padding:12px;">この日の予定はありません。</div>';
+        return;
+      }
+
+      listEl.innerHTML = events.map(ev => {
+        const info = matchRule(ev.title);
+        return `
+          <div class="event-card ${info.matched ? '' : 'unmatched'}">
+            <div class="event-time">${ev.start} 〜 ${ev.end}</div>
+            <div class="event-title">${escapeHtml(ev.title)}</div>
+            <div class="event-meta">
+              <span class="badge ${info.matched ? '' : 'warn'}">${info.matched ? info.category : '要確認:' + info.category}</span>
+              <span style="font-size:13px;color:var(--muted);">→ ${escapeHtml(info.label)}</span>
+            </div>
+            ${ev.memo ? `<div class="event-memo">メモ: ${escapeHtml(ev.memo)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTimeSheet() {
+      const tbody = document.getElementById('timeSheetBody');
+      tbody.innerHTML = TIME_SLOTS.map(t => {
+        const row = sheetData[t] || { planned: '', actual: null };
+        const isHour = t.endsWith(':00');
+        const hasActual = !!row.actual;
+        return `
+          <tr class="${isHour ? 'hour-start' : ''} ${hasActual ? 'has-entry' : ''}">
+            <td class="col-time">${t}</td>
+            <td><div class="planned-text" title="${escapeHtml(row.planned || '')}">${escapeHtml(row.planned || '')}</div></td>
+            <td>
+              <div class="actual-cell">
+                <span class="actual-label ${hasActual ? '' : 'empty'}" title="${escapeHtml(row.actual ? row.actual.item : '')}">
+                  ${hasActual ? escapeHtml(row.actual.item) : '—'}
+                </span>
+                ${hasActual ? `<button type="button" class="btn-mini" onclick="clearSlot('${t}')">×</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderSummary();
+    }
+
+    function clearSlot(t) {
+      if (sheetData[t]) sheetData[t].actual = null;
+      renderTimeSheet();
+    }
+
+    function computeCurrentDaySummary() {
+      const catHours = {};
+      const itemHours = {};
+      let workMinutes = 0;
+
+      TIME_SLOTS.forEach(t => {
+        const act = sheetData[t]?.actual;
+        if (!act) return;
+        catHours[act.category] = (catHours[act.category] || 0) + 0.25;
+        if (act.category !== '休憩') {
+          workMinutes += 15;
+          itemHours[act.item] = (itemHours[act.item] || 0) + 0.25;
+        }
+      });
+
+      return {
+        totalHours: Number((workMinutes / 60).toFixed(2)),
+        catHours,
+        itemHours
+      };
+    }
+
+    function renderSummary() {
+      const sum = computeCurrentDaySummary();
+      document.getElementById('totalHours').textContent = `${sum.totalHours.toFixed(2)}h`;
+
+      const strip = document.getElementById('summaryStrip');
+      const baseHtml = `
+        <span class="summary-label">本日の実績集計：</span>
+        <span class="chip">稼働計 <strong>${sum.totalHours.toFixed(2)}h</strong></span>
+      `;
+      const chipsHtml = Object.entries(sum.catHours).map(([cat, hrs]) =>
+        `<span class="chip">${escapeHtml(cat)} <strong>${hrs.toFixed(2)}h</strong></span>`
+      ).join('');
+
+      strip.innerHTML = baseHtml + chipsHtml;
+    }
+
+    function runAutoTransfer(silent = false) {
+      initEmptySheet();
+      const lines = [];
+
+      events.forEach(ev => {
+        const startMin = timeToMinutes(ev.start);
+        const endMin = timeToMinutes(ev.end);
+        const info = matchRule(ev.title);
+
+        if (startMin !== null && endMin !== null && endMin > startMin) {
+          TIME_SLOTS.forEach(slot => {
+            const slotMin = timeToMinutes(slot);
+            if (slotMin >= startMin && slotMin < endMin) {
+              sheetData[slot].planned = ev.title;
+              sheetData[slot].actual = {
+                item: info.label,
+                category: info.category
+              };
+            }
+          });
+        }
+
+        const memoSuffix = ev.memo ? `（${ev.memo}）` : '';
+        lines.push(`・${ev.title}${memoSuffix}`);
+      });
+
+      document.getElementById('activityNotes').value = lines.join('\n');
+      renderTimeSheet();
+
+      if (!silent) {
+        showToast('15分日報シートへ転記しました');
+      }
+    }
+
+    function loadFromCalendar() {
+      const dateStr = document.getElementById('targetDate').value;
+      if (!dateStr) {
+        showToast('日付を選択してください');
+        return;
+      }
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        document.getElementById('statusBadge').textContent = '読込中...';
+        google.script.run
+          .withSuccessHandler(res => {
+            events = res || [];
+            renderEventList();
+            runAutoTransfer(true);
+            document.getElementById('statusBadge').textContent = `${events.length}件 読込完了`;
+            showToast(`Googleカレンダーから ${events.length}件 読み込みました`);
+          })
+          .withFailureHandler(err => {
+            document.getElementById('statusBadge').textContent = '読込エラー';
+            showToast('読込エラー：' + err.message);
+          })
+          .getEventsForDate(dateStr);
+        return;
+      }
+
+      events = SAMPLE_CALENDAR_BY_DATE[dateStr] || [
+        { start: '09:00', end: '10:30', title: '定例MTG・案件確認', memo: '週次確認' },
+        { start: '10:30', end: '12:00', title: '積算見積作成', memo: '数量拾い出し' },
+        { start: '12:00', end: '13:00', title: '休憩', memo: '' },
+        { start: '13:00', end: '17:00', title: '見積チェック・調整', memo: '原価すり合わせ' }
+      ];
+      renderEventList();
+      runAutoTransfer(true);
+      document.getElementById('statusBadge').textContent = `${dateStr} 読込完了`;
+      showToast(`${dateStr} の予定を ${events.length}件 読み込みました`);
+    }
+
+    function onDateChange() {
+      loadFromCalendar();
+    }
+
+    function insertTextIntoActivity(textToInsert, mode) {
+      const ta = document.getElementById('activityNotes');
+      if (!textToInsert) {
+        showToast('挿入する項目を選んでください');
+        return;
+      }
+
+      const val = ta.value;
+      if (mode === 'append') {
+        ta.value = val ? `${val}\n${textToInsert}` : textToInsert;
+        showToast('活動の内容の末尾に追記しました');
+        return;
+      }
+
+      const selStart = ta.selectionStart ?? val.length;
+      const selEnd = ta.selectionEnd ?? val.length;
+
+      if (selStart !== selEnd) {
+        ta.value = val.slice(0, selStart) + textToInsert + val.slice(selEnd);
+        showToast('選択範囲を差し替えました');
+        return;
+      }
+
+      if (!val) {
+        ta.value = textToInsert;
+        showToast('活動の内容に反映しました');
+        return;
+      }
+
+      const lineStart = val.lastIndexOf('\n', selStart - 1) + 1;
+      const lineEndIdx = val.indexOf('\n', selStart);
+      const lineEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
+      ta.value = val.slice(0, lineStart) + textToInsert + val.slice(lineEnd);
+      showToast('カーソル行だけを差し替えました');
+    }
+
+    function insertPastEntry(mode) {
+      const idx = document.getElementById('pastEntrySelect').value;
+      if (idx === '') {
+        showToast('過去の入力データを選択してください');
+        return;
+      }
+      const entry = reportHistory[Number(idx)];
+      if (!entry) return;
+      insertTextIntoActivity(entry.activity, mode);
+    }
+
+    function insertTemplate(mode) {
+      const tplId = document.getElementById('templateSelect').value;
+      const tpl = templates.find(t => t.id === tplId);
+      if (!tpl) {
+        showToast('定型文を選択してください');
+        return;
+      }
+      insertTextIntoActivity(tpl.body, mode);
+    }
+
+    function refreshHelperSelects() {
+      const pastSel = document.getElementById('pastEntrySelect');
+      pastSel.innerHTML = '<option value="">-- 過去の入力データから引用 --</option>' +
+        reportHistory.map((r, i) => `<option value="${i}">${r.date}（${r.hours.toFixed(2)}h）: ${escapeHtml(r.activity.split('\n')[0] || '')}</option>`).join('');
+
+      const tplSel = document.getElementById('templateSelect');
+      tplSel.innerHTML = '<option value="">-- 登録済み定型文を選択 --</option>' +
+        templates.map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('');
+    };
+
+
+  function updateSubmitBadge(isSubmitted) {
+    const badge = document.getElementById('submitStatusBadge');
+    const btn = document.getElementById('submitReportBtn');
+    if (badge) {
+      badge.textContent = isSubmitted ? '提出済み' : '未提出';
+    }
+    if (btn) {
+      btn.textContent = isSubmitted ? '提出内容を更新' : '日報を提出';
+    }
+  }
+
+  function submitReport() {
+    const dateStr = document.getElementById('targetDate').value;
+    const email = document.getElementById('userEmailInput').value.trim() || 't-ikebe@architex.jp';
+    saveToSheet();
+    const idx = reportHistory.findIndex(r => r.date === dateStr && r.member === email);
+    if (idx >= 0) {
+      reportHistory[idx].submitted = true;
+      reportHistory[idx].submittedAt = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+      saveJson('nippo_history_v2', reportHistory);
+    }
+    updateSubmitBadge(true);
+    showToast('日報を提出・保存しました（いつでも再編集できます）');
+  }
+    function saveToSheet() {
+      const dateStr = document.getElementById('targetDate').value;
+      const email = document.getElementById('userEmailInput').value.trim() || 't-ikebe@architex.jp';
+      const sum = computeCurrentDaySummary();
+      const activity = document.getElementById('activityNotes').value;
+      const issues = document.getElementById('issueNotes').value;
+
+      const newRecord = {
+        date: dateStr,
+        member: email,
+        hours: sum.totalHours,
+        categories: sum.catHours,
+        items: sum.itemHours,
+        activity: activity || '（活動内容なし）',
+        issue: issues || '（特になし）'
+      };
+
+      const existingIdx = reportHistory.findIndex(r => r.date === dateStr && r.member === email);
+      if (existingIdx >= 0) {
+        reportHistory[existingIdx] = newRecord;
+      } else {
+        reportHistory.unshift(newRecord);
+      }
+      saveJson('nippo_history_v2', reportHistory);
+      refreshHelperSelects();
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        const details = Object.entries(sum.itemHours).map(([k, h]) => `${k}:${h.toFixed(2)}h`).join(' / ');
+        document.getElementById('statusBadge').textContent = 'シートへ保存中...';
+        google.script.run
+          .withSuccessHandler(res => {
+            document.getElementById('statusBadge').textContent = `保存完了: ${res.savedAt}`;
+            showToast('スプレッドシートへ保存しました');
+          })
+          .withFailureHandler(err => {
+            document.getElementById('statusBadge').textContent = '保存エラー';
+            showToast('保存エラー：' + err.message);
+          })
+          .saveReportToSheet({
+            date: dateStr,
+            totalHours: sum.totalHours.toFixed(2),
+            activityNotes: activity,
+            issueNotes: issues,
+            details
+          });
+        return;
+      }
+
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      document.getElementById('statusBadge').textContent = `保存完了 ${nowTime}`;
+      showToast(`${dateStr} の日報データを保存しました`);
+    }
+
+    function getPeriodKey(dateStr, gran) {
+      const d = new Date(dateStr + 'T00:00:00');
+      if (Number.isNaN(d.getTime())) return dateStr;
+      if (gran === 'day') return dateStr;
+      if (gran === 'month') return dateStr.slice(0, 7);
+      if (gran === 'year') return dateStr.slice(0, 4) + '年';
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(d.setDate(diff));
+      return `${monday.toISOString().slice(0, 10)} 週`;
+    }
+
+    function setGranularity(gran) {
+      currentGranularity = gran;
+      ['day', 'week', 'month', 'year'].forEach(g => {
+        const btn = document.getElementById(`gran-${g}`);
+        btn.className = g === gran ? 'btn-accent' : 'btn-light';
+      });
+      renderAnalyticsView();
+    }
+
+    function renderAnalyticsView() {
+      const rows = reportHistory;
+      const totalHours = rows.reduce((acc, r) => acc + (r.hours || 0), 0);
+      const avgHours = rows.length ? totalHours / rows.length : 0;
+
+      const catTotals = {};
+      const itemTotals = {};
+      const grouped = {};
+
+      rows.forEach(r => {
+        Object.entries(r.categories || {}).forEach(([k, v]) => {
+          catTotals[k] = (catTotals[k] || 0) + v;
+        });
+        Object.entries(r.items || {}).forEach(([k, v]) => {
+          itemTotals[k] = (itemTotals[k] || 0) + v;
+        });
+
+        const key = getPeriodKey(r.date, currentGranularity);
+        if (!grouped[key]) {
+          grouped[key] = { label: key, firstDate: r.date, hours: 0, items: {}, memo: r.activity.split('\n')[0] || '' };
+        }
+        grouped[key].hours += r.hours || 0;
+        Object.entries(r.items || {}).forEach(([k, v]) => {
+          grouped[key].items[k] = (grouped[key].items[k] || 0) + v;
+        });
+      });
+
+      const periodList = Object.values(grouped);
+      document.getElementById('analyticsKpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-title">累計稼働時間</div><div class="kpi-val">${totalHours.toFixed(2)}h</div></div>
+        <div class="kpi-card"><div class="kpi-title">1件あたり平均稼働</div><div class="kpi-val">${avgHours.toFixed(2)}h</div></div>
+        <div class="kpi-card"><div class="kpi-title">対象期間数</div><div class="kpi-val">${periodList.length}件</div></div>
+      `;
+
+      renderBars('categoryBars', catTotals);
+      renderBars('itemBars', itemTotals);
+
+      document.getElementById('analyticsTableBody').innerHTML = periodList.map(p => {
+        const itemSummary = Object.entries(p.items).map(([k, h]) => `${k}:${h.toFixed(2)}h`).join(' / ') || '—';
+        return `
+          <tr class="clickable-row" onclick="jumpToDateReport('${p.firstDate}')">
+            <td><strong>${escapeHtml(p.label)}</strong></td>
+            <td><strong>${p.hours.toFixed(2)}h</strong></td>
+            <td>${escapeHtml(itemSummary)}</td>
+            <td>${escapeHtml(p.memo)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderBars(elId, obj) {
+      const el = document.getElementById(elId);
+      const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+      const maxVal = entries.length ? entries[0][1] : 1;
+      if (!entries.length) {
+        el.innerHTML = '<div style="color:var(--muted);">データがありません</div>';
+        return;
+      }
+      el.innerHTML = entries.map(([label, val]) => {
+        const pct = Math.max(4, Math.round((val / maxVal) * 100));
+        return `
+          <div class="bar-row">
+            <div><strong>${escapeHtml(label)}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+            <div style="text-align:right;font-weight:700;">${val.toFixed(2)}h</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function jumpToDateReport(dateStr) {
+      document.getElementById('targetDate').value = dateStr;
+      switchTab('report');
+      loadFromCalendar();
+    }
+
+    function renderSettingsView() {
+      const rulesBox = document.getElementById('settingsRulesList');
+      rulesBox.innerHTML = rules.map((r, idx) => `
+        <div class="rule-row">
+          <input type="text" class="s-rule-kw" placeholder="キーワード" value="${escapeHtml(r.keyword || '')}" />
+          <select class="s-rule-cat">
+            ${CATEGORIES.map(c => `<option value="${c}" ${r.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+          <input type="text" class="s-rule-lbl" placeholder="変換後の項目名" value="${escapeHtml(r.label || '')}" />
+          <button type="button" class="btn-mini" onclick="removeSettingRule(${idx})">×</button>
+        </div>
+      `).join('');
+
+      const tplBox = document.getElementById('settingsTemplateList');
+      tplBox.innerHTML = templates.map((t, idx) => `
+        <div class="template-item">
+          <div class="template-item-head">
+            <strong>${escapeHtml(t.title)}</strong>
+            <button type="button" class="btn-mini" onclick="deleteTemplate(${idx})">削除</button>
+          </div>
+          <div style="font-size:13px;color:var(--muted);">${escapeHtml(t.body)}</div>
+        </div>
+      `).join('');
+    }
+
+    function addRuleRow() {
+      rules.push({ keyword: '', category: '確認・調整', label: '' });
+      renderSettingsView();
+    }
+
+    function removeSettingRule(idx) {
+      rules.splice(idx, 1);
+      renderSettingsView();
+    }
+
+    function saveRulesFromSettings() {
+      const rows = Array.from(document.querySelectorAll('#settingsRulesList .rule-row'));
+      rules = rows.map(row => ({
+        keyword: row.querySelector('.s-rule-kw').value.trim(),
+        category: row.querySelector('.s-rule-cat').value,
+        label: row.querySelector('.s-rule-lbl').value.trim()
+      })).filter(r => r.keyword);
+
+      saveJson('nippo_rules_v2', rules);
+      renderEventList();
+      runAutoTransfer(true);
+      showToast('変換辞書を保存し、15分表へ再転記しました');
+    }
+
+    function createTemplateFromInputs() {
+      const title = document.getElementById('newTemplateTitle').value.trim();
+      const body = document.getElementById('newTemplateBody').value.trim();
+      if (!title || !body) {
+        showToast('定型文のタイトルと本文の両方を入力してください');
+        return;
+      }
+      templates.unshift({ id: 'tpl-' + Date.now(), title, body });
+      saveJson('nippo_templates_v2', templates);
+      document.getElementById('newTemplateTitle').value = '';
+      document.getElementById('newTemplateBody').value = '';
+      refreshHelperSelects();
+      renderSettingsView();
+      showToast('定型文を登録しました');
+    }
+
+    function addTemplateItem() {
+      templates.unshift({ id: 'tpl-' + Date.now(), title: '新規定型文', body: '・作業内容をここに入力' });
+      saveJson('nippo_templates_v2', templates);
+      refreshHelperSelects();
+      renderSettingsView();
+    }
+
+    function deleteTemplate(idx) {
+      templates.splice(idx, 1);
+      saveJson('nippo_templates_v2', templates);
+      refreshHelperSelects();
+      renderSettingsView();
+      showToast('定型文を削除しました');
+    }
+
+    function setAdminGranularity(gran) {
+      adminGranularity = gran;
+      ['day', 'week', 'month', 'year'].forEach(g => {
+        const btn = document.getElementById(`admin-gran-${g}`);
+        btn.className = g === gran ? 'btn-accent' : 'btn-light';
+      });
+      renderAdminView();
+    }
+
+    function getFilteredAdminReports() {
+      const sel = document.getElementById('adminMemberFilter').value;
+      if (sel === 'ALL') return reportHistory;
+      return reportHistory.filter(r => r.member === sel);
+    }
+
+    function renderAdminView() {
+      const filterEl = document.getElementById('adminMemberFilter');
+      const currentFilter = filterEl.value;
+      const members = Array.from(new Set(reportHistory.map(r => r.member)));
+      filterEl.innerHTML = '<option value="ALL">全員</option>' +
+        members.map(m => `<option value="${escapeHtml(m)}" ${currentFilter === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('');
+
+      const rows = getFilteredAdminReports();
+      const totalHrs = rows.reduce((acc, r) => acc + (r.hours || 0), 0);
+      const periodMap = {};
+      const catTotals = {};
+
+      rows.forEach(r => {
+        const pk = getPeriodKey(r.date, adminGranularity);
+        periodMap[pk] = (periodMap[pk] || 0) + (r.hours || 0);
+        Object.entries(r.categories || {}).forEach(([k, v]) => {
+          catTotals[k] = (catTotals[k] || 0) + v;
+        });
+      });
+
+      document.getElementById('adminKpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-title">対象日報件数</div><div class="kpi-val">${rows.length}件</div></div>
+        <div class="kpi-card"><div class="kpi-title">合計稼働時間</div><div class="kpi-val">${totalHrs.toFixed(2)}h</div></div>
+        <div class="kpi-card"><div class="kpi-title">集計単位</div><div class="kpi-val">${{ day: '日次', week: '週次', month: '月次', year: '年次' }[adminGranularity]}</div></div>
+      `;
+
+      renderBars('adminBreakdownBars', Object.keys(periodMap).length > 1 ? periodMap : catTotals);
+      renderBrandAllocationEditor(totalHrs);
+
+      document.getElementById('adminReportTableBody').innerHTML = rows.map(r => {
+        const detailText = Object.entries(r.items || {}).map(([k, h]) => `${k}:${h.toFixed(2)}h`).join(' / ') || '—';
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.date)}</strong></td>
+            <td>${escapeHtml(r.member)}</td>
+            <td><strong>${(r.hours || 0).toFixed(2)}h</strong></td>
+            <td>${escapeHtml(detailText)}</td>
+            <td>${escapeHtml(r.activity.replace(/\n/g, ' / '))}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderBrandAllocationEditor(totalHrs) {
+      const box = document.getElementById('brandAllocationList');
+      const sumRatio = brands.reduce((acc, b) => acc + Number(b.ratio || 0), 0);
+      const badge = document.getElementById('brandRatioTotalBadge');
+      badge.textContent = `合計: ${sumRatio}%`;
+      badge.className = sumRatio === 100 ? 'badge' : 'badge warn';
+
+      box.innerHTML = brands.map((b, idx) => {
+        const allocatedHours = (totalHrs * (Number(b.ratio || 0) / 100)).toFixed(2);
+        return `
+          <div class="brand-row">
+            <div><strong>${escapeHtml(b.name)}</strong></div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <input type="number" min="0" max="100" value="${Number(b.ratio || 0)}" onchange="updateBrandRatio(${idx}, this.value)" style="width:74px;" />
+              <span>%</span>
+            </div>
+            <div style="text-align:right;font-weight:700;color:var(--primary);">${allocatedHours}h</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateBrandRatio(idx, val) {
+      brands[idx].ratio = Math.max(0, Number(val) || 0);
+      const rows = getFilteredAdminReports();
+      const totalHrs = rows.reduce((acc, r) => acc + (r.hours || 0), 0);
+      renderBrandAllocationEditor(totalHrs);
+    }
+
+    function normalizeBrandRatios() {
+      if (!brands.length) return;
+      const currentSum = brands.reduce((acc, b) => acc + Number(b.ratio || 0), 0);
+      if (currentSum === 0) {
+        const even = Math.floor(100 / brands.length);
+        brands.forEach((b, i) => {
+          b.ratio = i === brands.length - 1 ? 100 - even * (brands.length - 1) : even;
+        });
+      } else {
+        let running = 0;
+        brands.forEach((b, i) => {
+          if (i === brands.length - 1) {
+            b.ratio = Math.max(0, 100 - running);
+          } else {
+            const adj = Math.round((Number(b.ratio || 0) / currentSum) * 100);
+            b.ratio = adj;
+            running += adj;
+          }
+        });
+      }
+      saveJson('nippo_brands_v2', brands);
+      renderAdminView();
+      showToast('ブランド案分比率を合計100%に調整しました');
+    }
+
+    function saveBrandRatios() {
+      saveJson('nippo_brands_v2', brands);
+      renderAdminView();
+      showToast('ブランド案分設定を保存しました');
+    }
+
+    function exportAdminCsv() {
+      const rows = getFilteredAdminReports();
+      const header = ['日付', 'メンバー', '稼働時間(h)', '活動内容', '問題点・改善点'];
+      const lines = [header.join(',')];
+      rows.forEach(r => {
+        const cols = [
+          r.date,
+          r.member,
+          (r.hours || 0).toFixed(2),
+          r.activity.replace(/\n/g, ' / '),
+          r.issue.replace(/\n/g, ' / ')
+        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`);
+        lines.push(cols.join(','));
+      });
+
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nippo_admin_${adminGranularity}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSVファイルをダウンロードしました');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    (function boot() {
+      document.getElementById('targetDate').value = '2026-12-03';
+      handleEmailChange();
+      refreshHelperSelects();
+      initEmptySheet();
+      renderTimeSheet();
+      loadFromCalendar();
+    })();
+  </script>
+</body>
+</html>
