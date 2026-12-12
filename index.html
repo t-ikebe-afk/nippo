@@ -1391,14 +1391,6 @@
         templates.map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('');
     };
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('日報テキストをコピーしました');
-      }).catch(() => {
-        fallbackCopy();
-        showToast('日報テキストをコピーしました');
-      });
-    } else {
 
     function saveToSheet() {
       const dateStr = document.getElementById('targetDate').value;
