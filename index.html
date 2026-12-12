@@ -758,7 +758,6 @@
           <div class="panel-head">
             <h2>② 日報シート（15分刻み：08:00〜21:00）</h2>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn-light" onclick="copyReportText()">テキストコピー</button>
               <button type="button" class="btn-blue" onclick="saveToSheet()">シートへ保存</button>
             </div>
           </div>
@@ -1390,33 +1389,6 @@
       const tplSel = document.getElementById('templateSelect');
       tplSel.innerHTML = '<option value="">-- 登録済み定型文を選択 --</option>' +
         templates.map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('');
-    }
-
-    function copyReportText() {
-    const dateStr = document.getElementById('targetDate').value;
-    const totalH = document.getElementById('totalHours').textContent;
-    const activity = document.getElementById('activityNotes').value;
-    const issues = document.getElementById('issueNotes').value;
-
-    const text = [
-      `【日報】${dateStr}（稼働計：${totalH}）`,
-      '',
-      '■ 活動の内容',
-      activity || '（なし）',
-      '',
-      '■ 問題点・改善点',
-      issues || '（なし）'
-    ].join('\n');
-
-    const fallbackCopy = () => {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
     };
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
