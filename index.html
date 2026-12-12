@@ -1810,5 +1810,6 @@
       loadFromCalendar();
     })();
   </script>
-</body>
+<script>document.addEventListener('DOMContentLoaded',function(){const obs=new MutationObserver(()=>{document.querySelectorAll('table tr').forEach(tr=>{const td=tr.querySelector('td');if(!td||tr.dataset.badgeDone)return;tr.dataset.badgeDone='1';const txt=tr.textContent||'';const done=/提出済|完了|済/.test(txt)&&!/未提出/.test(txt);const b=document.createElement('span');b.textContent=done?'提出済み':'未提出';b.style.cssText='margin-left:8px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:bold;color:#fff;background:'+(done?'#16a34a':'#dc2626');td.appendChild(b);});});obs.observe(document.body,{childList:true,subtree:true});});</script></body>
 </html>
+
