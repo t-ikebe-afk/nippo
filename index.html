@@ -1393,27 +1393,44 @@
     }
 
     function copyReportText() {
-      const dateStr = document.getElementById('targetDate').value;
-      const totalH = document.getElementById('totalHours').textContent;
-      const activity = document.getElementById('activityNotes').value;
-      const issues = document.getElementById('issueNotes').value;
+    const dateStr = document.getElementById('targetDate').value;
+    const totalH = document.getElementById('totalHours').textContent;
+    const activity = document.getElementById('activityNotes').value;
+    const issues = document.getElementById('issueNotes').value;
 
-      const text = [
-        `【日報】${dateStr}（稼働計：${totalH}）`,
-        '',
-        '■ 活動の内容',
-        activity || '（なし）',
-        '',
-        '■ 問題点・改善点',
-        issues || '（なし）'
-      ].join('\n');
+    const text = [
+      `【日報】${dateStr}（稼働計：${totalH}）`,
+      '',
+      '■ 活動の内容',
+      activity || '（なし）',
+      '',
+      '■ 問題点・改善点',
+      issues || '（なし）'
+    ].join('\n');
 
+    const fallbackCopy = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
         showToast('日報テキストをコピーしました');
       }).catch(() => {
-        showToast('コピーに失敗しました');
+        fallbackCopy();
+        showToast('日報テキストをコピーしました');
       });
+    } else {
+      fallbackCopy();
+      showToast('日報テキストをコピーしました');
     }
+  }
 
     function saveToSheet() {
       const dateStr = document.getElementById('targetDate').value;
