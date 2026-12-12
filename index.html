@@ -758,7 +758,9 @@
           <div class="panel-head">
             <h2>② 日報シート（15分刻み：08:00〜21:00）</h2>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span id="submitStatusBadge" class="chip">未提出</span>
               <button type="button" class="btn-blue" onclick="saveToSheet()">シートへ保存</button>
+              <button type="button" class="btn-blue" id="submitReportBtn" onclick="submitReport()">日報を提出</button>
             </div>
           </div>
 
@@ -1392,6 +1394,30 @@
     };
 
 
+  function updateSubmitBadge(isSubmitted) {
+    const badge = document.getElementById('submitStatusBadge');
+    const btn = document.getElementById('submitReportBtn');
+    if (badge) {
+      badge.textContent = isSubmitted ? '提出済み' : '未提出';
+    }
+    if (btn) {
+      btn.textContent = isSubmitted ? '提出内容を更新' : '日報を提出';
+    }
+  }
+
+  function submitReport() {
+    const dateStr = document.getElementById('targetDate').value;
+    const email = document.getElementById('userEmailInput').value.trim() || 't-ikebe@architex.jp';
+    saveToSheet();
+    const idx = reportHistory.findIndex(r => r.date === dateStr && r.member === email);
+    if (idx >= 0) {
+      reportHistory[idx].submitted = true;
+      reportHistory[idx].submittedAt = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+      saveJson('nippo_history_v2', reportHistory);
+    }
+    updateSubmitBadge(true);
+    showToast('日報を提出・保存しました（いつでも再編集できます）');
+  }
     function saveToSheet() {
       const dateStr = document.getElementById('targetDate').value;
       const email = document.getElementById('userEmailInput').value.trim() || 't-ikebe@architex.jp';
